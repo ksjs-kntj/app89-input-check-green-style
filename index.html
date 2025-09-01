@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>app89-input-check-green-style</title>
+  <style>
+    /* --- Global --- */
+    :root{
+      --green-1:#2b7a4b;
+      --green-2:#a7d7b8;
+      --bg-1:#d6f0e4;
+      --bg-2:#f5fff9;
+      --error:red;
+      --white:#fff;
+      --ink:#30443a;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+
+      /* ナチュラルな淡色＋草っぽいドット */
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      background-image:
+        radial-gradient(#b8e2c8 1px, transparent 1px),
+        radial-gradient(#b8e2c8 1px, transparent 1px);
+      background-size:20px 20px, 20px 20px;
+      background-position:0 0, 10px 10px;
+      color:var(--ink);
+    }
+
+    /* --- Card --- */
+    .card{
+      width:390px;
+      background:#ffffffcc;
+      backdrop-filter: blur(2px);
+      padding:28px;
+      border-radius:18px;
+      box-shadow:0 10px 24px rgba(0,0,0,.12);
+      text-align:center;
+    }
+    h1{
+      margin:0 0 10px;
+      font-size:20px;
+      color:var(--green-1);
+      letter-spacing:.02em;
+    }
+    .desc{
+      text-align:left;
+      font-size:14px;
+      color:#4d6b5f;
+      background:#f0fff5;
+      border-left:4px solid var(--green-1);
+      padding:10px 12px;
+      border-radius:8px;
+      margin:0 0 18px;
+      line-height:1.7;
+    }
+
+    /* --- Form --- */
+    label{
+      display:block;
+      text-align:left;
+      margin:12px 0 6px;
+      font-weight:700;
+      color:var(--green-1);
+    }
+    input{
+      width:100%;
+      padding:12px;
+      border:2px solid var(--green-2);
+      border-radius:10px;
+      font-size:15px;
+      outline:none;
+      transition:border-color .25s, background .25s;
+      background:#fff;
+    }
+    input:focus{
+      border-color:var(--green-1);
+      background:#f6fff9;
+    }
+    button{
+      margin-top:14px;
+      width:100%;
+      padding:12px 16px;
+      border:none;
+      border-radius:12px;
+      background:var(--green-1);
+      color:#fff;
+      font-weight:700;
+      font-size:15px;
+      cursor:pointer;
+      transition:transform .12s, background .25s, box-shadow .25s;
+      box-shadow:0 6px 16px rgba(43,122,75,.25);
+    }
+    button:hover{ background:#25663e; transform:translateY(-1px) }
+    button:active{ transform:translateY(0) }
+
+    /* --- Result --- */
+    #result{
+      margin-top:16px;
+      padding:10px 12px;
+      border-radius:10px;
+      font-weight:800;
+      font-size:15px;
+      min-height:40px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:2px solid transparent;
+    }
+    .error{ color:#fff; background:var(--error); border-color:var(--error) }
+    .success{ color:#fff; background:var(--green-1); border-color:var(--green-1) }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🌱 app89 複数入力チェック</h1>
+
+    <p class="desc">
+      🔹<strong>名前</strong>と<strong>年齢</strong>の2つを入力します。<br>
+      ・どちらかが空ならエラー<br>
+      ・年齢が数値でなければエラー<br>
+      ・OKなら「◯◯さんは△△歳です🌟」を<strong style="color:#2b7a4b">青色</strong>で表示<br>
+      👉 条件分岐を複数組み合わせる練習です。
+    </p>
+
+    <label for="nameInput">👤 名前</label>
+    <input id="nameInput" type="text" placeholder="お名前を入力">
+
+    <label for="ageInput">🔢 年齢</label>
+    <input id="ageInput" type="text" placeholder="年齢を入力">
+
+    <button id="btn">チェックする</button>
+
+    <p id="result"></p>
+  </div>
+
+  <script>
+    // ==================================================
+    // app89-input-check-green-style / script (HINT EDITION)
+    // 目的：名前＋年齢の複数入力チェック（色分け表示）
+    // ==================================================
+
+    /*---- DOM参照 ---------------------------*/
+    const nameInputEl = document.getElementById('nameInput');
+    const ageInputEl = document.getElementById('ageInput');
+    const btnEl = document.getElementById('btn');
+    const resultEl = document.getElementById('result');
+
+    /*---- 関数定義（入力チェック） ----------------*/
+    const checkFunc = (checkNameValue, checkAgeValue) => {
+      if (checkNameValue === '') {
+        // 名前なし / 年齢なし
+        if (checkAgeValue === '') {
+          return "⚠️ 名前と年齢を入力してください";
+        } else if (isNaN(Number(checkAgeValue))) {
+        // 名前なし / 年齢あり(数値以外)
+          return "⚠️ 年齢は数値で入力してください。";
+        }
+        return "⚠️ 名前を入力してください";
+      } else {
+        if (checkAgeValue === '') {
+          // 名前あり / 年齢なし
+          return `⚠️ 年齢を数値で入力してください。`;
+        } else {
+          // 名前あり / 年齢あり
+          return `👤 ${checkNameValue}さんは、🔢 ${checkAgeValue}歳です。`;
+        }
+      }
+    };
+
+    /*---- メイン処理 ---------------------------*/
+    const mainFunc = () => {
+      // TODO: 入力値を取得 → チェック関数を呼ぶ
+      const nameInputValue = nameInputEl.value;
+      const ageInputValue = ageInputEl.value;
+
+      // TODO: 戻り値を resultEl に反映
+      const mainValue = checkFunc(nameInputValue, ageInputValue);
+      resultEl.textContent = mainValue;
+
+      // TODO: 成功/エラーに応じて classList を切り替える
+      resultEl.classList.remove('error', 'success');
+
+      if (mainValue.startsWith("⚠️")) {
+        resultEl.classList.add('error');
+      } else {
+        resultEl.classList.add('success');
+      }
+    };
+
+    /*---- イベント登録 ---------------------------*/
+    // TODO: ボタンが押されたら mainFunc を実行
+    btnEl.addEventListener('click', () => {
+      mainFunc();
+    });
+  </script>
+</body>
+</html>
